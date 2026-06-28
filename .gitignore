@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.DS_Store
+
+# Local secrets — NEVER commit. App-level credentials live in .env;
+# account credentials live in clients/*.json. Only *.example files are tracked.
+.env
+.env.local
+.env.*.local
+
+# Account config files (contain live tokens). Only the scrubbed example is tracked.
+clients/*.json
+!clients/_example.json
+
+# Personal/local Claude Code settings — not for the shared repo.
+.claude/settings.local.json

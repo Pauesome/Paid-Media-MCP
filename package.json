@@ -1,0 +1,33 @@
+{
+  "name": "ads-analytics-mcp",
+  "version": "0.1.0",
+  "description": "Open-source MCP server for Google Ads, Meta Ads, and TikTok Ads campaign performance analytics",
+  "type": "module",
+  "main": "dist/index.js",
+  "license": "MIT",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "typecheck": "tsc --noEmit",
+    "auth:google": "tsx scripts/get-refresh-token.ts",
+    "auth:tiktok": "tsx scripts/get-tiktok-token.ts"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.0.4",
+    "dotenv": "^16.4.5",
+    "google-ads-api": "^23.0.0",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tsx": "^4.19.1",
+    "typescript": "^5.5.4"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "overrides": {
+    "axios": "1.16.1"
+  }
+}

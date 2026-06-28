@@ -1,0 +1,22 @@
+{
+  "id": "example-account",
+  "name": "Example Account",
+  "google_ads": {
+    "customer_id": "1234567890",
+    "login_customer_id": "9876543210",
+    "refresh_token": "PASTE_GOOGLE_REFRESH_TOKEN_HERE_run_npm_run_auth_google",
+    "currency": "EUR"
+  },
+  "meta_ads": {
+    "ad_account_id": "1234567890",
+    "access_token": "PASTE_META_SYSTEM_USER_TOKEN_HERE",
+    "conversion_action": "lead",
+    "currency": "EUR"
+  },
+  "tiktok_ads": {
+    "advertiser_id": "1234567890123456",
+    "access_token": "PASTE_TIKTOK_ACCESS_TOKEN_HERE_run_npm_run_auth_tiktok",
+    "refresh_token": "OPTIONAL_TIKTOK_REFRESH_TOKEN",
+    "currency": "EUR"
+  }
+}
