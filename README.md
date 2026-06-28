@@ -6,9 +6,9 @@ An open-source [Model Context Protocol](https://modelcontextprotocol.io) (MCP) s
 - **Meta Ads** (Facebook / Instagram)
 - **TikTok Ads**
 
-It exposes campaign, hourly, ad-level, and account-level insight tools. All data is fetched **live** from each platform's official API using credentials you supply — nothing is bundled, cached to a database, or sent anywhere else.
+It exposes campaign, hourly, ad-level, and account-level insight tools. All data is fetched **live** from each platform's official API using credentials you supply. Nothing is bundled, cached to a database, or sent anywhere else.
 
-On top of the raw tools, the repository ships a **Claude intelligence layer** — skills and subagents that turn those tools into opinionated, Spain-specific audits and recommendations (see [The Claude intelligence layer](#the-claude-intelligence-layer)).
+On top of the raw tools, the repository ships a **Claude intelligence layer**: skills and subagents that turn those tools into opinionated, Spain-specific audits and recommendations (see [The Claude intelligence layer](#the-claude-intelligence-layer)).
 
 > **No credentials are included in this repository.** Copy the example files and fill in your own. See [Configuration](#configuration).
 
@@ -60,7 +60,7 @@ There are two distinct layers in this repo:
 └──────────────────────────────────────────────────────────────┘
 ```
 
-- **The MCP server** (`src/`) is plain, provider-agnostic infrastructure: 16 read-only tools that any MCP client can call. It has no opinions — it returns normalized metrics.
+- **The MCP server** (`src/`) is plain, provider-agnostic infrastructure: 16 read-only tools that any MCP client can call. It has no opinions. It returns normalized metrics.
 - **The Claude layer** (`.claude/`) is optional and Claude-specific. Skills are the entry points users trigger by phrase; they pull data with the tools and delegate deep work to subagents; subagents score against the reference benchmarks and write reports. You can run the server with no Claude layer at all and still use every tool.
 
 ## Features
@@ -69,7 +69,7 @@ There are two distinct layers in this repo:
 - 📊 Campaign performance, hourly breakdowns, ad-level, search terms, keywords, impression share
 - 🧠 Account-level insight tools: opportunity score, auction rankings, anomaly signals
 - 👥 Multi-account: configure as many accounts as you like, one JSON file each
-- 🔒 Secrets stay local — `.env` + `clients/*.json` are git-ignored by default
+- 🔒 Secrets stay local. `.env` + `clients/*.json` are git-ignored by default
 - 🤖 Optional Claude skills + subagents for Spain-specific audits and budget strategy
 
 ## Available tools
@@ -78,7 +78,7 @@ All 16 tools are **read-only**. Every metric is normalized into a common shape (
 
 | Tool | Platform | Description |
 |------|----------|-------------|
-| `list_clients` | — | List configured accounts and their platforms. **Call this first** to discover `client_id`s |
+| `list_clients` | n/a | List configured accounts and their platforms. **Call this first** to discover `client_id`s |
 | `get_google_ads_campaign_performance` | Google | Campaign metrics; `aggregation` = `campaign` / `campaign_day` / `day` |
 | `get_google_ads_hourly_performance` | Google | Hour-of-day × day-of-week breakdown (dayparting) |
 | `get_google_ads_search_terms` | Google | Search-terms report; surfaces `wasted_spend` (spend with zero conversions) |
@@ -112,12 +112,12 @@ npm install      # install dependencies
 npm run build    # compile TypeScript src/ → dist/
 ```
 
-`npm run build` runs `tsc` and emits the runnable server to `dist/index.js`. That compiled file is what every MCP client launches — always rebuild after changing anything under `src/`.
+`npm run build` runs `tsc` and emits the runnable server to `dist/index.js`. That compiled file is what every MCP client launches. Always rebuild after changing anything under `src/`.
 
 Verify the build booted correctly (lists all tools over stdio without needing credentials):
 
 ```bash
-npm start        # node dist/index.js — should log "server connected via stdio"
+npm start        # node dist/index.js, should log "server connected via stdio"
 ```
 
 The server starts even with **zero** accounts configured (it just exposes `list_clients` returning an empty list). Credentials are only needed when you actually call a platform tool.
@@ -198,7 +198,7 @@ Then ask things like *"List my accounts"* or *"Show last 30 days Google Ads camp
 
 ## The Claude intelligence layer
 
-Everything under `.claude/` is an opinionated layer that sits **on top of** the raw tools. It is what turns *"here are the numbers"* into *"here is what's wrong and what to do about it,"* tuned for Spanish (EU) advertisers. If you use a non-Claude MCP client, you can ignore this section — the tools work without it.
+Everything under `.claude/` is an opinionated layer that sits **on top of** the raw tools. It is what turns *"here are the numbers"* into *"here is what's wrong and what to do about it,"* tuned for Spanish (EU) advertisers. If you use a non-Claude MCP client, you can ignore this section. The tools work without it.
 
 It has three parts: **skills** (entry points), **subagents** (deep workers), and **references** (the shared knowledge base they both cite).
 
@@ -226,7 +226,7 @@ Skills live in `.claude/skills/<name>/SKILL.md`. Each one activates on natural-l
 
 ### Subagents
 
-Subagents live in `.claude/agents/<name>.md`. They are the deep workers a skill hands off to — each runs a self-contained, scored audit and writes a Markdown report to `./reports/<client_id>/<date>-<platform>-audit/`. The first line of every report is a machine-readable score line:
+Subagents live in `.claude/agents/<name>.md`. They are the deep workers a skill hands off to. Each runs a self-contained, scored audit and writes a Markdown report to `./reports/<client_id>/<date>-<platform>-audit/`. The first line of every report is a machine-readable score line:
 
 ```
 SCORE: <0-100>/100 GRADE: <A|B|C|D|F> CLIENT: <client_id> PLATFORM: <platform> PERIOD: <start>..<end>
@@ -238,13 +238,13 @@ SCORE: <0-100>/100 GRADE: <A|B|C|D|F> CLIENT: <client_id> PLATFORM: <platform> P
 | `audit-meta` | Pixel/CAPI health, EMQ, learning state, auction competitiveness, anomalies | the 5 `get_meta_*` tools |
 | `audit-tiktok` | Hook strength (2s/6s hold), creative performance, SPC, auction, anomalies | the 5 `get_tiktok_*` tools |
 | `audit-budget` | Allocation, bidding strategy, scaling readiness, budget sufficiency | campaign + impression-share tools across all platforms |
-| `business-analyst` | CMO-level synthesis — blended CPL/CPA/ROAS, where budget works vs is wasted | none directly; **reads the other agents' reports** |
+| `business-analyst` | CMO-level synthesis: blended CPL/CPA/ROAS, where budget works vs is wasted | none directly; **reads the other agents' reports** |
 
 `business-analyst` is the capstone: it does not call the platform tools itself. It consumes the reports written by the four audit agents and produces a unified cross-channel executive narrative with budget-reallocation recommendations.
 
 ### Reference knowledge base
 
-Both skills and agents are forbidden from inventing thresholds — they must cite these shared files in `.claude/references/`:
+Both skills and agents are forbidden from inventing thresholds. They must cite these shared files in `.claude/references/`:
 
 | File | Contains |
 |------|----------|
@@ -281,15 +281,15 @@ Report ./reports/maganda/2026-06-28-tiktok-audit/TIKTOK-ADS-REPORT.md
         SCORE: 72/100 GRADE: C CLIENT: maganda PLATFORM: tiktok_ads PERIOD: ...
 ```
 
-Run all three platform audits plus the budget review, then ask `business-analyst` to synthesize — it reads those four reports and produces the blended cross-channel view. A **quick** question ("what's my Meta CPA this week?") never leaves the skill: it pulls one tool and answers inline, no report written.
+Run all three platform audits plus the budget review, then ask `business-analyst` to synthesize. It reads those four reports and produces the blended cross-channel view. A **quick** question ("what's my Meta CPA this week?") never leaves the skill: it pulls one tool and answers inline, no report written.
 
-The contract between layers is deliberately thin: skills and agents only ever touch the platform through the 16 documented tool names. Add a new tool in `src/tools/`, rebuild, and reference it by name in a skill or agent — no other wiring required.
+The contract between layers is deliberately thin: skills and agents only ever touch the platform through the 16 documented tool names. Add a new tool in `src/tools/`, rebuild, and reference it by name in a skill or agent. No other wiring required.
 
 ## Development
 
 ```bash
-npm run dev        # tsx watch — hot-reloads src/ on save
-npm run typecheck  # tsc --noEmit — type-check without emitting
+npm run dev        # tsx watch, hot-reloads src/ on save
+npm run typecheck  # tsc --noEmit, type-check without emitting
 npm run build      # compile to dist/
 npm start          # run the compiled server (node dist/index.js)
 ```
@@ -317,10 +317,10 @@ Data flows **tools → services → adapters → platform API** on the way out, 
 
 ## Security
 
-- Never commit `.env` or real `clients/*.json` files — both are git-ignored.
+- Never commit `.env` or real `clients/*.json` files, both are git-ignored.
 - The repository ships only `*.example` placeholders.
 - Tokens are read at runtime and used solely to call the official platform APIs.
-- All 16 tools are **read-only** — the server has no write path to any ad account.
+- All 16 tools are **read-only**. The server has no write path to any ad account.
 
 ## License
 
